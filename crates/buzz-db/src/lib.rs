@@ -3258,6 +3258,23 @@ impl Db {
         .await
     }
 
+    /// Recover the committed run ID for an exact manual-trigger retry.
+    #[datastore_span(name = "get_workflow_run_id_by_trigger", system = "postgresql")]
+    pub async fn get_workflow_run_id_by_trigger(
+        &self,
+        community_id: CommunityId,
+        workflow_id: Uuid,
+        trigger_event_id: &[u8],
+    ) -> Result<Option<Uuid>> {
+        workflow::get_workflow_run_id_by_trigger(
+            &self.pool,
+            community_id,
+            workflow_id,
+            trigger_event_id,
+        )
+        .await
+    }
+
     /// Fetch a single workflow run, scoped to its community.
     #[datastore_span(name = "get_workflow_run", system = "postgresql")]
     pub async fn get_workflow_run(

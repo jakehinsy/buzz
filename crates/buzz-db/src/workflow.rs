@@ -904,6 +904,24 @@ pub async fn create_workflow_run(
     Ok(id)
 }
 
+/// Find the committed result of a manual trigger within its tenant and workflow.
+/// The command event and run commit atomically, so a retry can recover this ID.
+pub async fn get_workflow_run_id_by_trigger(
+    pool: &PgPool,
+    community_id: CommunityId,
+    workflow_id: Uuid,
+    trigger_event_id: &[u8],
+) -> Result<Option<Uuid>> {
+    Ok(sqlx::query_scalar(
+        "SELECT id FROM workflow_runs WHERE community_id = $1 AND workflow_id = $2 AND trigger_event_id = $3",
+    )
+    .bind(community_id.as_uuid())
+    .bind(workflow_id)
+    .bind(trigger_event_id)
+    .fetch_optional(pool)
+    .await?)
+}
+
 /// Fetch a single workflow run by ID, scoped to its community.
 pub async fn get_workflow_run(
     pool: &PgPool,
